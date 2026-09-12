@@ -1,6 +1,6 @@
 #!/bin/sh
 
-REPO_BASHRC="../.bashrc" # Chemin relatif, lance ce script dans le repo
+REPO_BASHRC="../../../.bashrc" # Chemin relatif, lance ce script dans le repo
 LOCAL_BASHRC=~/bashrc_config
 BACKUP_BASHRC=~/.bashrc.backup.$(date +%Y%m%d%H%M%S)
 
