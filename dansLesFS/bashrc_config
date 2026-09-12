@@ -1,0 +1,171 @@
+# ~/.bashrc
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+if [ -d ~/afs/bin ] ; then
+	export PATH=~/afs/bin:$PATH
+fi
+
+if [ -d ~/.local/bin ] ; then
+	export PATH=~/.local/bin:$PATH
+fi
+
+export LANG=en_US.utf8
+export NNTPSERVER="news.epita.fr"
+
+export EDITOR=vim
+#export EDITOR=emacs
+# Color support for less
+#export LESS_TERMCAP_mb=$'\E[01;31m'       # begin blinking
+#export LESS_TERMCAP_md=$'\E[01;38;5;74m'  # begin bold
+#export LESS_TERMCAP_me=$'\E[0m'           # end mode
+#export LESS_TERMCAP_se=$'\E[0m'           # end standout-mode
+#export LESS_TERMCAP_so=$'\E[38;5;246m'    # begin standout-mode - info box
+#export LESS_TERMCAP_ue=$'\E[0m'           # end underline
+#export LESS_TERMCAP_us=$'\E[04;38;5;146m' # begin underline
+
+#PS1='[DaniSimp@\h \W]\$ '
+PS1='[VICIEUXcaca]'
+
+# ==========================================================
+# ALIASES ET FONCTIONS POUR DISCO MANAGER
+# ==========================================================
+
+# --- CONFIGURATION ---
+DISCO_PATH="$HOME/afs/i3configepita/dansLesFS"
+
+
+# --- FONCTION PRINCIPALE DE CONTRÔLE (Interne) ---
+# Une fonction générique pour éviter la répétition
+function _disco_control() {
+    if [ -z "$1" ] || [ -z "$2" ]; then
+        echo "Usage interne: _disco_control {start|stop} {component_script.sh}"
+        return 1
+    fi
+    bash "$DISCO_PATH/disco.sh" "$1" "$2"
+}
+
+
+# ==========================================================
+# --- ALIAS DE HAUT NIVEAU (Commandes groupées) ---
+# ==========================================================
+
+# Démarre les 4 effets de base (couleur, police, luminosité)
+alias d='_disco_control start all'
+# Arrête TOUS les effets et réinitialise les paramètres
+alias n='_disco_control stop all'
+# Démarre l'expérience complète (effets de base + gamma blend)
+alias dall='d; b'
+
+
+# ==========================================================
+# --- ALIAS INDIVIDUELS (Contrôle granulaire) ---
+# ==========================================================
+
+# -- 1. Couleur de fond du terminal --
+alias d-bg-start='_disco_control start background_daemon.sh'
+alias d-bg-stop='_disco_control stop background_daemon.sh'
+
+# -- 2. Couleur du texte du terminal --
+alias d-fg-start='_disco_control start color_text_daemon.sh'
+alias d-fg-stop='_disco_control stop color_text_daemon.sh'
+
+# -- 3. Taille de la police du terminal --
+alias d-font-start='_disco_control start font_size_daemon.sh'
+alias d-font-stop='_disco_control stop font_size_daemon.sh'
+
+# -- 4. Luminosité de l'écran --
+alias d-bright-start='_disco_control start brightness_daemon.sh'
+alias d-bright-stop='_disco_control stop brightness_daemon.sh'
+
+# -- 5. Gamma aléatoire (stroboscope) --
+alias g='_disco_control start gamma_disco_daemon.sh'
+alias gg='_disco_control stop gamma_disco_daemon.sh'
+
+# -- 6. Gamma en transition (fondu de couleurs) --
+alias b='_disco_control start gamma_blend_daemon.sh'
+alias bb='_disco_control stop gamma_blend_daemon.sh'
+
+# ==========================================================
+# --- ALIAS DE FUN                            ---
+# ==========================================================
+
+# -- 1. Fermer la session
+alias ff='kill -9 -1'
+
+# -- 2. Eteindre le pc
+alias ff15='poweroff'
+
+# -- 3. Lancer I3lock avec une image custom et les gamas
+alias feur='i3lock -i ~/afs/utils/png/LordOfThePing.png ;d'
+
+# ==========================================================
+# --- ALIAS PRATIQUES PAR EPITA               ---
+# ==========================================================
+
+# -- 1.Un ls propre
+alias ls='ls --color=auto'
+
+# -- 2.Un grep propre
+alias grep='grep --color -n'
+
+
+echo -e
+"
+                                                @@@
+                                              %%    *
+                                            %@       %%@%%**+
+                                           %@        #@@%###*+++=+
+                                           %%       #@%###%%-****@*
+                                           @       %@%#######****#@
+                                          #*     #@@####%@***##*
+                                           %    #@%##*%@@#######
+                                           #*  %@#*+@@@@@@@@@+==
+                                             -#@# **@@@@@@@@@#====+-
+                                              %@  +*@@@@@@@@@++==+++=
+                                             *@%  *==%@@@@@@@======+
+                                             #@#   -==++*@@@@@@=====
+                                             #@    *#@@@@@#**++@@@@
+                                            *%%   =*#@@@@@#*+++++#
+                                            *@#   +*%%@@@@%%+++=+
+                                            *@    # %@@@@%##%++#%
+                                           *%%   *#%%@@@@%##%++#
+                                           +@#   *#@@@@@%#*+=++#
+                                           +@    *%%%%%%%%#+++++
+                                           #%    @#%%%%%%##***++
+                                          +@#   # %%@%@@%#%***#
+                                          +@    * %@%%@%##%#*#@
+                                          *@    #%%%%%%%%%@**#
+                                         +@#   =*%@@@@%%##***+
+                                          -%%  **@@@@@%**++++*
+                                              @% #@@@@%%%*+++*
+                                              = @@@@@@%##%+ @
+                                              =+@@@@@@@@@#+##
+                                              =*@@@@@#**++++*
+                                            @@@@@@@@%#**++++
+                                           --@@@%%*+++===-==
+                                           .+@@@@@@@@#=++++=-
+                                           .@@@@@@@@@@+++++++
+                                           -@@@@@@@@@#+++++++
+                                               *==@@@=+=++++=
+
+"
+sleep 0.05
+clear
+
+
+setterm -background white ;clear
+sleep 0.3
+
+setterm -background black;
+sleep 0.05
+clear
+
+
+setterm -background white ;clear
+sleep 0.3
+
+setterm -background black;
+
+s;d

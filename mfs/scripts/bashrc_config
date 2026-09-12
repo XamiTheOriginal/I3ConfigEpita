@@ -1,0 +1,59 @@
+
+# ==========================================================
+# ALIASES ET FONCTIONS POUR DISCO MANAGER
+# ==========================================================
+
+# --- CONFIGURATION ---
+DISCO_PATH="$HOME/afs/scripts/visual"
+
+
+# --- FONCTION PRINCIPALE DE CONTRÔLE (Interne) ---
+# Une fonction générique pour éviter la répétition
+function _disco_control() {
+    if [ -z "$1" ] || [ -z "$2" ]; then
+        echo "Usage interne: _disco_control {start|stop} {component_script.sh}"
+        return 1
+    fi
+    bash "$DISCO_PATH/disco_manager.sh" "$1" "$2"
+}
+
+
+# ==========================================================
+# --- ALIAS DE HAUT NIVEAU (Commandes groupées) ---
+# ==========================================================
+
+# Démarre les 4 effets de base (couleur, police, luminosité)
+alias d='_disco_control start all'
+# Arrête TOUS les effets et réinitialise les paramètres
+alias n='_disco_control stop all'
+# Démarre l'expérience complète (effets de base + gamma blend)
+alias dall='d; b'
+
+
+# ==========================================================
+# --- ALIAS INDIVIDUELS (Contrôle granulaire) ---
+# ==========================================================
+
+# -- 1. Couleur de fond du terminal --
+alias d-bg-start='_disco_control start background_daemon.sh'
+alias d-bg-stop='_disco_control stop background_daemon.sh'
+
+# -- 2. Couleur du texte du terminal --
+alias d-fg-start='_disco_control start color_text_daemon.sh'
+alias d-fg-stop='_disco_control stop color_text_daemon.sh'
+
+# -- 3. Taille de la police du terminal --
+alias d-font-start='_disco_control start font_size_daemon.sh'
+alias d-font-stop='_disco_control stop font_size_daemon.sh'
+
+# -- 4. Luminosité de l'écran --
+alias d-bright-start='_disco_control start brightness_daemon.sh'
+alias d-bright-stop='_disco_control stop brightness_daemon.sh'
+
+# -- 5. Gamma aléatoire (stroboscope) --
+alias g='_disco_control start gamma_disco_daemon.sh'
+alias gg='_disco_control stop gamma_disco_daemon.sh'
+
+# -- 6. Gamma en transition (fondu de couleurs) --
+alias b='_disco_control start gamma_blend_daemon.sh'
+alias bb='_disco_control stop gamma_blend_daemon.sh'
