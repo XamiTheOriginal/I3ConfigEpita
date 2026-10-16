@@ -1,6 +1,8 @@
 #!/bin/bash
+# Arret propre et immediat sur signal (interrompt le sleep en cours)
+trap 'exit 0' INT TERM
 
-OUTPUT="HDMI-4"
+OUTPUT="${DISCO_OUTPUT:-$(xrandr --query 2>/dev/null | awk '/ connected/{print $1; exit}')}"
 
 colors=(
     "1.0 1.0 1.0"  # blanc

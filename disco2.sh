@@ -34,6 +34,8 @@ start_disco() {
         return
     fi
     # Démarrer le processus de changement de couleur en arrière-plan
+    local OUTPUT
+    OUTPUT="${DISCO_OUTPUT:-$(xrandr --query 2>/dev/null | awk '/ connected/{print $1; exit}')}"
     {
         while true; do
             color=$(random_color)
@@ -47,7 +49,7 @@ start_disco() {
          r=$(awk -v r=$RANDOM 'BEGIN { printf "%.2f", r/32767 }')
          g=$(awk -v r=$RANDOM 'BEGIN { printf "%.2f", r/32767 }')
          b=$(awk -v r=$RANDOM 'BEGIN { printf "%.2f", r/32767 }')
-        xrandr --output HDMI-4  --gamma "$r":"$g":"$b"
+        [ -n "$OUTPUT" ] && xrandr --output "$OUTPUT" --gamma "$r":"$g":"$b"
         done
     } &
     

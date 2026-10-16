@@ -3,9 +3,14 @@
 # Ce script gère le démarrage et l'arrêt de tous les processus "disco",
 # y compris les effets de gamma, traités comme des composants standards.
 
-SCRIPT_DIR=$(dirname "$0")
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 PID_DIR=~/.disco_pids_dir
 mkdir -p "$PID_DIR"
+
+# Detecte automatiquement la sortie ecran connectee (fini le "HDMI-4" en dur).
+# Surchargeable : DISCO_OUTPUT=eDP-1 d
+OUTPUT="${DISCO_OUTPUT:-$(xrandr --query 2>/dev/null | awk '/ connected/{print $1; exit}')}"
+export DISCO_OUTPUT="$OUTPUT"
 
 # Liste des scripts "standard"
 CORE_DAEMONS=(
@@ -45,7 +50,15 @@ stop_one() {
     if [ -f "$pid_file" ]; then
         local pid=$(cat "$pid_file")
         echo "Arrêt du composant '$daemon_script' (PID $pid)..."
+        # Tue aussi les eventuels enfants (sleep, awk...)
+        pkill -P "$pid" 2>/dev/null
         kill "$pid" 2>/dev/null
+        # Filet de securite : si toujours vivant apres un court delai, SIGKILL
+        for _ in 1 2 3; do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 0.3
+        done
+        kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null
         rm -f "$pid_file"
         echo "  -> Arrêté."
     else
@@ -63,8 +76,8 @@ stop_all() {
     done
     echo "Réinitialisation des paramètres du terminal et de l'écran."
     xrandr -o 0
-    xrandr --output HDMI-4 --brightness 1
-    xrandr --output HDMI-4 --gamma 1:1:1
+    [ -n "$OUTPUT" ] && xrandr --output "$OUTPUT" --brightness 1
+    [ -n "$OUTPUT" ] && xrandr --output "$OUTPUT" --gamma 1:1:1
     alacritty msg config -w -1 'colors.primary.background="#000000"'
     alacritty msg config -w -1 'colors.primary.foreground="#FFFFFF"'
     alacritty msg config -w -1 'font.size=11'
@@ -137,7 +150,7 @@ case "$COMMAND" in
                 # Si on arrête un effet gamma, on réinitialise le gamma de l'écran
                 if [[ "$COMPONENT" == "gamma_disco_daemon.sh" || "$COMPONENT" == "gamma_blend_daemon.sh" ]]; then
                     echo "Réinitialisation du gamma à la normale."
-                    xrandr --output HDMI-4 --gamma 1:1:1
+                    [ -n "$OUTPUT" ] && xrandr --output "$OUTPUT" --gamma 1:1:1
                 fi
             else
                 echo "Erreur: Composant '$COMPONENT' non valide."

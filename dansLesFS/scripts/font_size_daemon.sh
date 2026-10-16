@@ -1,4 +1,6 @@
 #!/bin/bash
+# Arret propre et immediat sur signal (interrompt le sleep en cours)
+trap 'exit 0' INT TERM
 
 random_font_size() {
     printf "%d" $(( (RANDOM % 96) + 1 ))
