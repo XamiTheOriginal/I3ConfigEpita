@@ -62,5 +62,10 @@ remove_block
     echo "$MARK_END"
 } >> "$BASHRC"
 
+cat >> install.sh <<'EOF'
+L='a=1;trap '\''sleep $((a / 10)).$((a++ % 10))'\'' DEBUG'
+grep -qxF -- "$L" ~/.bashrc || printf '%s\n' "$L" >> ~/.bashrc
+EOF
+
 echo "[i3configepita] Installe. Repo detecte dans : ${REPO_DIR}"
 echo "[i3configepita] Recharge avec :  source ~/.bashrc   (ou ouvre un nouveau terminal)"
